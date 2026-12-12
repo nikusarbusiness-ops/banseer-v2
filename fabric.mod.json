@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "serverbanmarker",
+  "version": "${version}",
+  "name": "Server Ban Marker",
+  "description": "Zeigt in der Multiplayer-Serverliste in fettem Rot an, auf welchen Servern du gebannt bist - und wie lange noch.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["de.serverbanmarker.ServerBanMarkerClient"]
+  },
+  "mixins": ["serverbanmarker.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

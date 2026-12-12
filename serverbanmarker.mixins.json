@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "de.serverbanmarker.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "ClientLoginNetworkHandlerMixin",
+    "DisconnectedScreenMixin",
+    "ServerEntryMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
