@@ -1,0 +1,58 @@
+name: Build Mod
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Ordnerstruktur herstellen
+        run: |
+          mkdir -p src/main/java/de/serverbanmarker/mixin src/main/resources
+          for f in BanTracker ServerBanMarkerClient; do
+            [ -f "$f.java" ] && mv "$f.java" src/main/java/de/serverbanmarker/
+          done
+          for f in ClientLoginNetworkHandlerMixin DisconnectedScreenMixin ServerEntryMixin; do
+            [ -f "$f.java" ] && mv "$f.java" src/main/java/de/serverbanmarker/mixin/
+          done
+          [ -f fabric.mod.json ] && mv fabric.mod.json src/main/resources/
+          [ -f serverbanmarker.mixins.json ] && mv serverbanmarker.mixins.json src/main/resources/
+          find . -type f -not -path './.git/*' | sort
+          exit 0
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 9.2.1
+
+      - name: Build
+        run: gradle build --no-daemon
+
+      - name: Jar hochladen
+        uses: actions/upload-artifact@v5
+        with:
+          name: serverbanmarker
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+
+      - name: Release erstellen (nur bei Tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
